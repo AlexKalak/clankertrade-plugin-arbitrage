@@ -1,0 +1,44 @@
+name: arbitrage-plugin
+version: 0.1.0
+description: >-
+  Runs per-pair trading strategies over Polymarket and Kalshi. Each strategy
+  subscribes to real-time order books (via the two data plugins' gRPC streams)
+  and to its own user trade/fill feeds (via the venue APIs), composes a detector
+  (decision) and an executor (order placement + open-order state), and can place
+  live orders. Auto-execution is fenced by a global kill switch, dry-run default,
+  and per-strategy enable flags.
+language: typescript
+runtime: node
+infrastructure:
+  postgres:
+    required: true
+    ownership: plugin-owned database
+    notes: >-
+      Stores market pairings, strategy configuration, emitted detection results,
+      and execution records (orders/fills) via TypeORM.
+exposedApis:
+  http:
+    primary: true
+    address: ":8082"
+    description: >-
+      Control plane only. Manage pairs and strategies, enable/disable, trip the
+      global kill switch, and read observability data (detections, open orders,
+      fills, live state). It is NOT an execution trigger.
+dependencies:
+  - name: polymarket-data-plugin
+    versionConstraint: "^0.1.0"
+    via: grpc
+    service: polymarketdata.v1.PolymarketDataService
+    usage: Subscribe to order book and best bid/ask streams (consumer only).
+  - name: kalshi-data-plugin
+    versionConstraint: "^0.1.0"
+    via: grpc
+    service: kalshidata.v1.KalshiDataService
+    usage: Subscribe to order book and best bid/ask streams (consumer only).
+externalDependencies:
+  - name: Polymarket CLOB API
+    via: sdk
+    usage: Place/cancel orders and stream this account's trades/fills (execution).
+  - name: Kalshi Trading API
+    via: rest+websocket
+    usage: Place/cancel orders and stream this account's trades/fills (execution).

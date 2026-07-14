@@ -1,0 +1,64 @@
+syntax = "proto3";
+
+package kalshidata.v1;
+
+option go_package = "github.com/clankertrade/kalshi-data-plugin/proto/kalshidatav1;kalshidatav1";
+
+// KalshiDataService exposes the latest order book and historical best bid/ask
+// updates for Kalshi markets. Markets are identified by their Kalshi market
+// ticker, and an explicit outcome (YES or NO) selects the side of the book.
+service KalshiDataService {
+  rpc GetOrderBook(GetOrderBookRequest) returns (OrderBook);
+  rpc SubscribeToOrderBook(SubscribeToOrderBookRequest) returns (stream OrderBook);
+  rpc SubscribeToBestBidAskUpdates(SubscribeToBestBidAskUpdatesRequest) returns (stream BestBidAskUpdate);
+}
+
+enum OutcomeSide {
+  OUTCOME_SIDE_UNSPECIFIED = 0;
+  OUTCOME_SIDE_YES = 1;
+  OUTCOME_SIDE_NO = 2;
+}
+
+message PriceLevel {
+  string price = 1;
+  string size = 2;
+}
+
+message OrderBook {
+  string market_ticker = 1;
+  OutcomeSide outcome = 2;
+  string last_updated_at = 3;
+  repeated PriceLevel bids = 4;
+  repeated PriceLevel asks = 5;
+  // source_timestamp is the time Kalshi reported for this order book (from the
+  // WebSocket ts_ms field), distinct from last_updated_at which is the time the
+  // update was received on this server. Empty if Kalshi sent no timestamp.
+  string source_timestamp = 6;
+}
+
+message BestBidAskUpdate {
+  string market_ticker = 1;
+  OutcomeSide outcome = 2;
+  PriceLevel best_bid = 3;
+  PriceLevel best_ask = 4;
+  string changed_at = 5;
+  // source_timestamp is the time Kalshi reported for the order book that
+  // produced this change, distinct from changed_at which is the server receive
+  // time. Empty if Kalshi sent no timestamp.
+  string source_timestamp = 6;
+}
+
+message GetOrderBookRequest {
+  string market_ticker = 1;
+  OutcomeSide outcome = 2;
+}
+
+message SubscribeToOrderBookRequest {
+  string market_ticker = 1;
+  OutcomeSide outcome = 2;
+}
+
+message SubscribeToBestBidAskUpdatesRequest {
+  string market_ticker = 1;
+  OutcomeSide outcome = 2;
+}

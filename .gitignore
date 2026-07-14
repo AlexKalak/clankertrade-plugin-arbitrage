@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+*.log
+kalshiPrivateKey
+polymarketPrivateKey
+# Private keys read via *_PRIVATE_KEY_PATH — never commit these.
+secrets/
+*.pem

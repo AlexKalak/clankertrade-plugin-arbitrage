@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package polymarketdata.v1;
+
+option go_package = "github.com/clankertrade/polymarket-data-plugin/proto/polymarketdatav1;polymarketdatav1";
+
+service PolymarketDataService {
+  rpc GetOrderBook(GetOrderBookRequest) returns (OrderBook);
+  rpc GetOrderBookByTokenId(GetOrderBookByTokenIdRequest) returns (OrderBook);
+  rpc SubscribeToOrderBook(SubscribeToOrderBookRequest) returns (stream OrderBook);
+  rpc SubscribeToOrderBookByTokenId(SubscribeToOrderBookByTokenIdRequest) returns (stream OrderBook);
+  rpc SubscribeToBestBidAskUpdates(SubscribeToBestBidAskUpdatesRequest) returns (stream BestBidAskUpdate);
+  rpc SubscribeToBestBidAskUpdatesByTokenId(SubscribeToBestBidAskUpdatesByTokenIdRequest) returns (stream BestBidAskUpdate);
+}
+
+enum OutcomeSide {
+  OUTCOME_SIDE_UNSPECIFIED = 0;
+  OUTCOME_SIDE_YES = 1;
+  OUTCOME_SIDE_NO = 2;
+}
+
+message PriceLevel {
+  string price = 1;
+  string size = 2;
+}
+
+message OrderBook {
+  string token_id = 1;
+  string condition_id = 2;
+  string market_id = 3;
+  OutcomeSide outcome = 4;
+  string last_updated_at = 5;
+  repeated PriceLevel bids = 6;
+  repeated PriceLevel asks = 7;
+  // source_timestamp is the time Polymarket reported for this order book (from
+  // the WebSocket timestamp field), distinct from last_updated_at which is the
+  // time the update was received on this server. Empty if Polymarket sent no
+  // timestamp.
+  string source_timestamp = 8;
+}
+
+message BestBidAskUpdate {
+  string token_id = 1;
+  string condition_id = 2;
+  string market_id = 3;
+  OutcomeSide outcome = 4;
+  PriceLevel best_bid = 5;
+  PriceLevel best_ask = 6;
+  string changed_at = 7;
+  // source_timestamp is the time Polymarket reported for the order book that
+  // produced this change, distinct from changed_at which is the server receive
+  // time. Empty if Polymarket sent no timestamp.
+  string source_timestamp = 8;
+}
+
+message GetOrderBookRequest {
+  string condition_id = 1;
+  OutcomeSide outcome = 2;
+}
+
+message GetOrderBookByTokenIdRequest {
+  string token_id = 1;
+}
+
+message SubscribeToOrderBookRequest {
+  string condition_id = 1;
+  OutcomeSide outcome = 2;
+}
+
+message SubscribeToOrderBookByTokenIdRequest {
+  string token_id = 1;
+}
+
+message SubscribeToBestBidAskUpdatesRequest {
+  string condition_id = 1;
+  OutcomeSide outcome = 2;
+}
+
+message SubscribeToBestBidAskUpdatesByTokenIdRequest {
+  string token_id = 1;
+}

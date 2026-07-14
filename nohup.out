@@ -1,0 +1,35 @@
+[2026-07-11 13:44:11.872] [info] Using configuration file /home/alxk/.config/waybar/config
+[2026-07-11 13:44:11.872] [info] Including resource file: $HOME/.config/waybar/Modules
+[2026-07-11 13:44:11.873] [info] Including resource file: $HOME/.config/waybar/ModulesWorkspaces
+[2026-07-11 13:44:11.874] [info] Including resource file: $HOME/.config/waybar/ModulesCustom
+[2026-07-11 13:44:11.875] [info] Including resource file: $HOME/.config/waybar/ModulesGroups
+[2026-07-11 13:44:11.875] [info] Including resource file: $HOME/.config/waybar/UserModules
+[2026-07-11 13:44:11.901] [info] Discovered appearance 'dark'
+[2026-07-11 13:44:11.926] [info] Using CSS file /home/alxk/.config/waybar/style.css
+[2026-07-11 13:44:11.941] [warning] Failed to open bar ipc connection: Socket path is empty
+[2026-07-11 13:44:11.947] [info] Hyprland IPC starting
+[2026-07-11 13:44:11.959] [info] Loading persistent workspaces from Waybar config
+[2026-07-11 13:44:11.960] [info] Loading persistent workspaces from Hyprland workspace rules
+[2026-07-11 13:44:11.962] [info] Registering for Hyprland's 'windowtitlev2' events because a user-defined window rewrite rule uses the 'title' field.
+time=2026-07-11T13:44:12.013+03:00 level=INFO msg="starting waybar-weather service" version=0.3.0 commit=main-via-aur date=2026-05-13T14:06:30Z process_id=1235510
+[2026-07-11 13:44:12.127] [info] Found device AT Translated Set 2 keyboard at '/dev/input/event2'
+
+** (waybar:1235470): WARNING **: 13:44:12.229: Status Notifier Item with bus name ':1.16' and object path '/org/ayatana/NotificationItem/nm_applet' is already registered
+Discharging
+[2026-07-11 13:44:12.522] [info] Bar configured (width: 1904, height: 30) for output: eDP-1
+
+** (waybar:1235470): WARNING **: 13:44:13.932: Status Notifier Item with bus name ':1.16' and object path '/org/ayatana/NotificationItem/nm_applet' is already registered
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkButton': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkBox': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkEventBox': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkBox': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkBox': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 14:53:30.574: drawing failure for widget 'gtkmm__GtkWindow': out of memory
+
+(waybar:1235470): Gtk-WARNING **: 16:30:42.871: Failed to set text '<span>Earth, Wind & Fire  September</span>' from markup due to error parsing markup: Error on line 1: Entity did not end with a semicolon; most likely you used an ampersand character without intending to start an entity — escape ampersand as &amp;

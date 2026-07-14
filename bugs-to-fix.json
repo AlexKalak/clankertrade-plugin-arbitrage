@@ -1,0 +1,57 @@
+{
+  "note": "Open findings from the M6 code review (2026-07-08). Finding for stale-detection queuing was fixed (executor now drops detections while executing). The items below remain. Severity: high | medium | low.",
+  "bugs": [
+    {
+      "id": "orders-create-escapes-fail-loud",
+      "severity": "medium",
+      "status": "fixed",
+      "file": "src/strategy/executor.ts",
+      "line": 254,
+      "summary": "orders.create in placeLeg is outside the try/catch that guards placeOrder, so a persistence failure escapes fail-loud, leaves a phantom 'pending' order in this.open, and can strand a naked leg.",
+      "failure_scenario": "orders.create throws (DB blip) after the sibling leg already placed at the venue: placeLeg rejects, Promise.all rejects, the error is swallowed by enqueue. The phantom 'pending' entry keeps hasLiveOrders() true forever (strategy permanently blocked) and the live sibling leg is never unwound.",
+      "suggested_fix": "Wrap the whole leg pipeline (create + place + status update) so any failure yields a 'failed' verdict and feeds the naked-leg handling; ensure a phantom pending is cleaned up."
+    },
+    {
+      "id": "polymarket-fill-reconciliation",
+      "severity": "medium",
+      "status": "fixed",
+      "file": "src/venue/polymarket-venue.ts",
+      "line": 152,
+      "summary": "Polymarket fills carry clientOrderId=null and are matched only by externalOrderId == trade.taker_order_id; if that id does not equal the orderID we stored from postOrder, fills never reconcile.",
+      "failure_scenario": "Live path: if Polymarket's trade.taker_order_id differs from the postOrder orderID we persisted, matchOrder never matches. No Fill rows are written, orders stay 'open', and the one-arb-in-flight guard blocks the strategy indefinitely.",
+      "suggested_fix": "Verify the id relationship against the live API before arming; if it does not hold, match on maker order ids / asset+time or thread our own id through where possible. Add a live integration check.",
+      "resolution": "PolymarketVenue now tracks postOrder orderID -> our clientOrderId and resolves each trade to OUR leg via trader_side: taker trades stamp our clientOrderId (so fills reconcile by client id, not just taker_order_id) and maker trades are attributed to the matching maker_orders entry's own order id / matched_amount / price / side. A taker trade whose taker_order_id was never posted by us logs a loud warning, so a broken taker_order_id===orderID assumption surfaces as an alarm instead of silently stranding the order. Unit-tested in polymarket-venue.test.ts. RESIDUAL: the taker_order_id===orderID relationship still cannot be proven here — verify against the live API before arming; if it does not hold the warning fires and fills won't reconcile (no silent failure)."
+    },
+    {
+      "id": "open-map-unbounded",
+      "severity": "medium",
+      "status": "fixed",
+      "file": "src/strategy/executor.ts",
+      "line": 253,
+      "summary": "this.open is never pruned of terminal-state orders, causing unbounded memory growth and O(n) scans per tick/fill.",
+      "failure_scenario": "A long-running strategy places many arbs; filled/cancelled/rejected/error entries accumulate in this.open for the process lifetime, and every hasLiveOrders()/matchOrder()/openOrders() call scans the whole map.",
+      "suggested_fix": "Delete an order from this.open once it reaches a terminal state (after fill/cancel reconciliation), or keep a separate live-set and archive terminal entries.",
+      "resolution": "Added retireIfTerminal(state): deletes an order from this.open once its status leaves LIVE_STATUSES (filled/cancelled/rejected/error). Called after full-fill reconciliation in handleFill, after markRejected, after markError, and after a confirmed cancel in cancelOne. Deliberately NOT called from applyAck (a 'filled' ack still awaits its fill event via the trades feed, so the order must remain matchable until handleFill) nor for cancel_failed (possibly still live — kept working, escalates to halt). Partial fills are kept until complete. Map now stays O(working) instead of O(lifetime). Unit-tested in executor.test.ts (full-fill prune, partial-then-complete, reject+cancel prune)."
+    },
+    {
+      "id": "polymarket-seed-replay",
+      "severity": "low",
+      "status": "open",
+      "file": "src/venue/polymarket-venue.ts",
+      "line": 109,
+      "summary": "If getTrades() seeding throws at start(), seenTradeIds stays empty and the first poll() emits all historical account trades as new fills.",
+      "failure_scenario": "Transient error during start() seeding: the first poll treats the entire account trade history as new. Mostly absorbed because matchOrder ignores unmatched fills, but any coincidental id match double-counts a fill.",
+      "suggested_fix": "If seeding fails, retry before starting the poll (or mark the first poll as seed-only) so history is never replayed as live fills."
+    },
+    {
+      "id": "position-caps-not-cumulative",
+      "severity": "low",
+      "status": "open",
+      "file": "src/strategy/executor.ts",
+      "line": 347,
+      "summary": "maxPositionSize/maxNotional are named like cumulative position/capital caps but only bound a single detection's size/notional; total held position is not tracked.",
+      "failure_scenario": "On a persistent edge the executor re-enters arb after arb (once each fully settles) with no bound on cumulative position — mitigated in practice only when taker fills remove the edge. The caps do not stop this. This is a design gap (no position management yet), deliberately deferred to per-strategy detection-ranking logic.",
+      "suggested_fix": "Either implement cumulative position/notional tracking, or rename/re-document the two caps as per-order limits so they are not mistaken for position caps."
+    }
+  ]
+}
